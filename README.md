@@ -1,0 +1,105 @@
+# Clasificación de objetos astronómicos con datos del SDSS
+
+Clasificación de objetos del Sloan Digital Sky Survey (Data Release 17) en **galaxias**, **estrellas** y **cuásares**.
+
+El proyecto compara dos versiones del problema:
+
+- **Con redshift:** usa la fotometría y el corrimiento al rojo obtenido del espectro.
+- **Solo fotometría:** usa únicamente las magnitudes en los filtros u, g, r, i, z y sus colores. Es el caso realista cuando no se dispone de espectro.
+
+## Resultados
+
+*Pendiente.*
+
+## Estructura
+
+```
+├── data/            # datos crudos y procesados (no se suben; ver data/README.md)
+├── docs/            # diccionario de datos
+├── notebooks/       # análisis paso a paso
+├── src/sdss/        # código reutilizable
+├── reports/figures/ # gráficas
+└── results/         # métricas guardadas
+```
+
+Las carpetas `notebooks/` y `src/` se añaden conforme se completa cada fase.
+
+## Instalación
+
+Requiere Python 3.12.
+
+**Con conda:**
+
+```bash
+conda env create -f environment.yml
+conda activate sdss-clasificacion
+```
+
+**Con pip:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # en Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Datos
+
+Ver [`data/README.md`](data/README.md).
+
+## Plan de trabajo
+
+**Fase 1. Configuración del repositorio.** Estructura de carpetas, `.gitignore`, dependencias con versión fija (`requirements.txt` como lista única, reutilizada por `environment.yml`).
+
+**Fase 2. Obtención de datos.** Descarga del *Stellar Classification Dataset – SDSS17* e instrucciones para obtenerlo en `data/README.md`.
+
+**Fase 3. Diccionario de datos.** Unidad, significado y decisión (usar, transformar o descartar) de cada variable, agrupadas en posición, fotometría, espectroscopía, metadatos de la observación y clase.
+
+**Fase 4. Exploración.** Balance de clases, distribuciones por clase, correlaciones y diagramas color-color, con la explicación física de magnitudes, colores y redshift.
+
+**Fase 5. Preprocesamiento.** Eliminación de valores centinela (−9999) y de identificadores (incluidos `plate`, `MJD` y `spec_obj_ID`, que pueden filtrar información de la clase), creación de colores (u−g, g−r, r−i, i−z), escalamiento y partición estratificada con semilla fija.
+
+**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional.
+
+**Fase 7. Evaluación.** F1 macro, recall por clase, matrices de confusión y validación cruzada estratificada.
+
+**Fase 8. Interpretación y comparación.** Importancia de variables y SHAP, análisis de las clases que se confunden y efecto del redshift en el desempeño.
+
+**Fase 9. Documentación final.** Resultados principales con gráficas en este README e instrucciones para reproducir el análisis.
+
+**Extensiones opcionales.** ACP, conglomerados no supervisados, predicción del redshift fotométrico y detección de anomalías.
+
+## Ruta de trabajo
+
+- [x] **Fase 1. Configuración del repositorio**
+  - [x] Estructura de carpetas
+  - [x] `.gitignore`
+  - [x] `requirements.txt` y `environment.yml`
+- [x] **Fase 2. Obtención de datos**
+  - [x] `data/README.md` con instrucciones de descarga
+  - [x] Descargar el CSV en `data/raw/`
+- [ ] **Fase 3. Diccionario de datos**
+  - [ ] `docs/diccionario_datos.md`
+- [ ] **Fase 4. Exploración**
+  - [ ] `notebooks/01_exploracion.ipynb`
+- [ ] **Fase 5. Preprocesamiento**
+  - [ ] `src/sdss/data.py` (carga y limpieza)
+  - [ ] `src/sdss/features.py` (colores y conjuntos de variables)
+  - [ ] Añadir `pip install -e .` a la sección de instalación
+  - [ ] `notebooks/02_preprocesamiento.ipynb`
+- [ ] **Fase 6. Modelado**
+  - [ ] `src/sdss/models.py`
+  - [ ] `notebooks/03_modelado.ipynb`
+- [ ] **Fase 7. Evaluación**
+  - [ ] `src/sdss/evaluation.py`
+  - [ ] Métricas guardadas en `results/`
+- [ ] **Fase 8. Interpretación y comparación**
+  - [ ] `notebooks/04_resultados.ipynb`
+- [ ] **Fase 9. Documentación final**
+  - [ ] Resultados y gráficas en el README
+  - [ ] Instrucciones de reproducción
+- [ ] **Extensiones opcionales**
+  - [ ] ACP
+  - [ ] Conglomerados no supervisados
+  - [ ] Redshift fotométrico
+  - [ ] Detección de anomalías
