@@ -78,8 +78,8 @@ Ver [`data/README.md`](data/README.md).
 - [x] **Fase 2. Obtención de datos**
   - [x] `data/README.md` con instrucciones de descarga
   - [x] Descargar el CSV en `data/raw/`
-- [ ] **Fase 3. Diccionario de datos**
-  - [ ] `docs/diccionario_datos.md`
+- [x] **Fase 3. Diccionario de datos**
+  - [x] `docs/diccionario_datos.md`
 - [ ] **Fase 4. Exploración**
   - [ ] `notebooks/01_exploracion.ipynb`
 - [ ] **Fase 5. Preprocesamiento**
