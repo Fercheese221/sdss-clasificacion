@@ -18,6 +18,7 @@ El proyecto compara dos versiones del problema:
 ├── docs/            # diccionario de datos
 ├── notebooks/       # análisis paso a paso
 ├── src/sdss/        # código reutilizable
+├── models/          # modelos entrenados (no se suben; se generan con 03_modelado.ipynb)
 ├── reports/figures/ # gráficas
 └── results/         # métricas guardadas
 ```
@@ -59,9 +60,9 @@ Ver [`data/README.md`](data/README.md).
 
 **Fase 4. Exploración.** Balance de clases, distribuciones por clase, correlaciones y diagramas color-color, con la explicación física de magnitudes, colores y redshift.
 
-**Fase 5. Preprocesamiento.** Eliminación de valores centinela (−9999) y de identificadores (incluidos `plate`, `MJD` y `spec_obj_ID`, que pueden filtrar información de la clase), creación de colores (u−g, g−r, r−i, i−z), escalamiento y partición estratificada con semilla fija.
+**Fase 5. Preprocesamiento.** Eliminación de valores centinela (−9999) y de identificadores (incluidos `plate`, `MJD` y `spec_obj_ID`, que pueden filtrar información de la clase), creación de colores (u−g, g−r, r−i, i−z), selección de variables (cuatro colores más `r`, con y sin redshift) y partición estratificada con semilla fija.
 
-**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional. Ajuste de hiperparámetros con validación cruzada estratificada de 5 pliegues sobre el conjunto de entrenamiento; el conjunto de prueba se usa solo en la evaluación final.
+**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): recorte de valores extremos a los cuantiles 0.1% y 99.9%, escalamiento y modelo (LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional). Ajuste de hiperparámetros con validación cruzada estratificada de 5 pliegues sobre el conjunto de entrenamiento; el conjunto de prueba se usa solo en la evaluación final.
 
 **Fase 7. Evaluación.** F1 macro, recall por clase, matrices de confusión y validación cruzada estratificada.
 
@@ -89,9 +90,10 @@ Ver [`data/README.md`](data/README.md).
   - [x] `src/sdss/features.py` (colores y conjuntos de variables)
   - [x] Añadir `pip install -e .` a la sección de instalación
   - [x] `notebooks/02_preprocesamiento.ipynb`
-- [ ] **Fase 6. Modelado**
-  - [ ] `src/sdss/models.py`
-  - [ ] `notebooks/03_modelado.ipynb`
+- [x] **Fase 6. Modelado**
+  - [x] `Recortador` en `src/sdss/features.py` (recorte de valores extremos)
+  - [x] `src/sdss/models.py`
+  - [x] `notebooks/03_modelado.ipynb`
 - [ ] **Fase 7. Evaluación**
   - [ ] `src/sdss/evaluation.py`
   - [ ] Métricas guardadas en `results/`

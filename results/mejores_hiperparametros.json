@@ -1,0 +1,54 @@
+{
+  "sin_redshift": {
+    "LDA": {},
+    "QDA": {
+      "reg_param": 0.9
+    },
+    "Regresión logística": {
+      "alpha": 0.1
+    },
+    "kNN": {
+      "n_neighbors": 31,
+      "weights": "distance"
+    },
+    "Random Forest": {
+      "n_estimators": 400,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_depth": null
+    },
+    "XGBoost": {
+      "subsample": 0.8,
+      "n_estimators": 200,
+      "max_depth": 9,
+      "learning_rate": 0.03,
+      "colsample_bytree": 0.8
+    }
+  },
+  "con_redshift": {
+    "LDA": {},
+    "QDA": {
+      "reg_param": 0.0001
+    },
+    "Regresión logística": {
+      "alpha": 0.0001
+    },
+    "kNN": {
+      "n_neighbors": 5,
+      "weights": "uniform"
+    },
+    "Random Forest": {
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "max_features": 0.5,
+      "max_depth": 20
+    },
+    "XGBoost": {
+      "subsample": 0.8,
+      "n_estimators": 800,
+      "max_depth": 9,
+      "learning_rate": 0.03,
+      "colsample_bytree": 1.0
+    }
+  }
+}
