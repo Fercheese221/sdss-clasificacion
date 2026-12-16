@@ -123,7 +123,9 @@ Todos los procesos aleatorios usan la semilla 42.
 
 **Fase 9. Documentación final.** Resultados principales con gráficas en este README e instrucciones para reproducir el análisis.
 
-**Extensiones opcionales.** ACP, conglomerados no supervisados, predicción del redshift fotométrico, detección de anomalías y clasificación solo con fotometría sobre el conjunto *SDSS Photometric Measurements with Labels* (DR12, ~2.8 millones de objetos, con magnitudes PSF y Petrosian y tamaño aparente), para evaluar si la información morfológica supera el límite observado con los colores.
+**Extensiones opcionales.** ACP, conglomerados no supervisados, predicción del redshift fotométrico, detección de anomalías y clasificación con morfología.
+
+**Extensión: clasificación con morfología.** Con el conjunto *SDSS Photometric Measurements with Labels* (DR12, ~2.8 millones de objetos, Zenodo), se evalúa si la información morfológica (magnitudes PSF contra Petrosian y tamaño aparente) supera el límite observado al clasificar solo con colores. Se comparan dos conjuntos de variables sobre los mismos datos: solo colores PSF más `psfMag_r` (A) y colores más morfología (B), con XGBoost (búsqueda de hiperparámetros en una muestra de 200,000 objetos y entrenamiento con todo el conjunto de entrenamiento) y con regresión logística y kNN (entrenados con la muestra). Notebooks: `06_morfologia_exploracion.ipynb` (fases E1 a E4) y `07_morfologia_modelado.ipynb` (fases E5 a E7).
 
 ## Ruta de trabajo
 
@@ -163,6 +165,14 @@ Todos los procesos aleatorios usan la semilla 42.
   - [ ] Redshift fotométrico
   - [ ] Detección de anomalías
   - [ ] Clasificación con morfología (conjunto DR12 de Zenodo)
+    - [x] E1. Obtención e inspección de los datos
+    - [x] E2. Diccionario de datos
+    - [x] E3. Exploración
+    - [x] E4. Preprocesamiento
+    - [ ] E5. Modelado
+    - [ ] E6. Evaluación
+    - [ ] E7. Interpretación
+    - [ ] E8. Documentación
 
 ## Referencias
 
