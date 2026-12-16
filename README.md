@@ -92,10 +92,10 @@ Ver [`data/README.md`](data/README.md).
   - [x] `Recortador` en `src/sdss/features.py` (recorte de valores extremos)
   - [x] `src/sdss/models.py`
   - [x] `notebooks/03_modelado.ipynb`
-- [ ] **Fase 7. Evaluación**
-  - [ ] `src/sdss/evaluation.py`
-  - [ ] `notebooks/04_evaluacion.ipynb`
-  - [ ] Métricas guardadas en `results/`
+- [x] **Fase 7. Evaluación**
+  - [x] `src/sdss/evaluation.py`
+  - [x] `notebooks/04_evaluacion.ipynb`
+  - [x] Métricas guardadas en `results/`
 - [ ] **Fase 8. Interpretación y comparación**
   - [ ] `notebooks/05_interpretacion.ipynb`
 - [ ] **Fase 9. Documentación final**
