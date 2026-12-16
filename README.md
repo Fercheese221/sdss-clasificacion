@@ -43,6 +43,8 @@ source .venv/bin/activate      # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+`pip install -e .` instala el paquete `sdss` de `src/` para poder importarlo desde los notebooks.
+
 ## Datos
 
 Ver [`data/README.md`](data/README.md).
@@ -59,7 +61,7 @@ Ver [`data/README.md`](data/README.md).
 
 **Fase 5. Preprocesamiento.** Eliminación de valores centinela (−9999) y de identificadores (incluidos `plate`, `MJD` y `spec_obj_ID`, que pueden filtrar información de la clase), creación de colores (u−g, g−r, r−i, i−z), escalamiento y partición estratificada con semilla fija.
 
-**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional.
+**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional. Ajuste de hiperparámetros con validación cruzada estratificada de 5 pliegues sobre el conjunto de entrenamiento; el conjunto de prueba se usa solo en la evaluación final.
 
 **Fase 7. Evaluación.** F1 macro, recall por clase, matrices de confusión y validación cruzada estratificada.
 
@@ -82,11 +84,11 @@ Ver [`data/README.md`](data/README.md).
   - [x] `docs/diccionario_datos.md`
 - [x] **Fase 4. Exploración**
   - [x] `notebooks/01_exploracion.ipynb`
-- [ ] **Fase 5. Preprocesamiento**
-  - [ ] `src/sdss/data.py` (carga y limpieza)
-  - [ ] `src/sdss/features.py` (colores y conjuntos de variables)
-  - [ ] Añadir `pip install -e .` a la sección de instalación
-  - [ ] `notebooks/02_preprocesamiento.ipynb`
+- [x] **Fase 5. Preprocesamiento**
+  - [x] `src/sdss/data.py` (carga y limpieza)
+  - [x] `src/sdss/features.py` (colores y conjuntos de variables)
+  - [x] Añadir `pip install -e .` a la sección de instalación
+  - [x] `notebooks/02_preprocesamiento.ipynb`
 - [ ] **Fase 6. Modelado**
   - [ ] `src/sdss/models.py`
   - [ ] `notebooks/03_modelado.ipynb`
