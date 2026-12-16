@@ -223,3 +223,9 @@ Todos los procesos aleatorios usan la semilla 42.
 - Alam, S. et al. (2015). The Eleventh and Twelfth Data Releases of the Sloan Digital Sky Survey: Final Data from SDSS-III. *The Astrophysical Journal Supplement Series*, 219, 12. https://doi.org/10.1088/0067-0049/219/1/12
 
 Las fuentes de las descripciones de cada variable están en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) y [`docs/diccionario_morfologia.md`](docs/diccionario_morfologia.md).
+
+## Licencia
+
+El código, los notebooks y la documentación de este repositorio se distribuyen bajo la licencia MIT (ver [`LICENSE`](LICENSE)).
+
+Los datos no se incluyen en el repositorio y tienen sus propias condiciones de uso: el *Stellar Classification Dataset – SDSS17* (Kaggle) y *SDSS Photometric Measurements with Labels* (Zenodo, CC BY 4.0) provienen del Sloan Digital Sky Survey. Si se usan, deben citarse las fuentes indicadas en la sección de referencias.
