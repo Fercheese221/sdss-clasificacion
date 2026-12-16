@@ -9,7 +9,48 @@ El proyecto compara dos versiones del problema:
 
 ## Resultados
 
-*Pendiente.*
+F1 macro en el conjunto de prueba (20,000 objetos no usados en ninguna etapa anterior), con intervalo de confianza bootstrap del 95% para los mejores modelos:
+
+| Modelo | Sin redshift | Con redshift |
+|---|---|---|
+| Random Forest | **0.855** (0.849–0.860) | **0.977** (0.975–0.980) |
+| XGBoost | 0.853 (0.848–0.859) | 0.976 (0.974–0.978) |
+| kNN | 0.847 | 0.954 |
+| Regresión logística | 0.672 | 0.958 |
+| QDA | 0.690 | 0.940 |
+| LDA | 0.663 | 0.816 |
+| *Línea base (clase más frecuente)* | *0.249* | *0.249* |
+
+Recall por clase de XGBoost en prueba:
+
+| Clase | Sin redshift | Con redshift |
+|---|---|---|
+| Galaxia | 0.952 | 0.987 |
+| Estrella | 0.768 | 0.996 |
+| Cuásar | 0.814 | 0.935 |
+
+![Validación cruzada contra prueba](reports/figures/12_validacion_contra_prueba.png)
+
+### Hallazgos principales
+
+- **Fuga de información en los metadatos.** La placa del espectrógrafo predice la clase con 73.7% de exactitud (60.2% con clases permutadas), porque cada placa corresponde a un programa de observación que selecciona ciertos tipos de objeto. Todos los metadatos y la posición en el cielo se descartaron.
+- **Colores en lugar de magnitudes.** La fotometría se representa con cuatro colores (u−g, g−r, r−i, i−z) más la magnitud r: conserva toda la información de las cinco magnitudes sin dependencia lineal y separa la forma del espectro del brillo general.
+- **Sin redshift, las fronteras no son lineales.** Random Forest, XGBoost y kNN superan en ~18 puntos a los modelos lineales y a QDA, casi todo gracias a clasificar mejor las estrellas, que forman un locus curvo en el espacio de colores.
+- **Un límite de información.** Sin redshift, tres modelos muy distintos convergen en un F1 macro de ~0.85: los errores restantes son objetos cuyos colores son compatibles con más de una clase.
+- **El redshift aporta ~12 puntos** al mejor modelo, sobre todo a las estrellas (+22 puntos de recall), que quedan identificadas por su redshift prácticamente nulo.
+- **Random Forest y XGBoost son equivalentes.** Sin redshift no hay diferencia significativa; con redshift Random Forest es mejor por 0.0015, una diferencia irrelevante en la práctica. XGBoost se ajusta en menos de la mitad del tiempo.
+- **Los errores se concentran en objetos débiles.** Los objetos con r > 21 son el 26% de los datos y acumulan cerca de la mitad de los errores sin redshift y el 60% con redshift. Sin redshift, el error principal son estrellas rojas y débiles con colores de galaxia roja; con redshift, cuásares de redshift bajo con colores enrojecidos.
+- **Los modelos aprenden física conocida**, como el exceso ultravioleta de los cuásares, y también al menos un efecto de selección del levantamiento (un salto en r ≈ 17.7 para galaxias).
+
+![Diagramas color-color](reports/figures/07_diagramas_color_color.png)
+
+![Matrices de confusión sin redshift](reports/figures/13_matrices_confusion_sin_redshift.png)
+
+![Importancia SHAP por clase](reports/figures/16_shap_importancia_global.png)
+
+![Estrellas clasificadas como galaxias](reports/figures/20_errores_estrellas_galaxias.png)
+
+El análisis completo, con la interpretación de cada resultado, está en los notebooks.
 
 ## Estructura
 
@@ -32,6 +73,7 @@ Requiere Python 3.12.
 ```bash
 conda env create -f environment.yml
 conda activate sdss-clasificacion
+pip install -e .
 ```
 
 **Con pip:**
@@ -40,17 +82,30 @@ conda activate sdss-clasificacion
 python -m venv .venv
 source .venv/bin/activate      # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install -e .
 ```
 
 `pip install -e .` instala el paquete `sdss` de `src/` para poder importarlo desde los notebooks.
 
 ## Datos
 
-Ver [`data/README.md`](data/README.md).
+Ver [`data/README.md`](data/README.md). El significado de cada variable está en [`docs/diccionario_datos.md`](docs/diccionario_datos.md).
+
+## Reproducir
+
+Ejecutar los notebooks en orden:
+
+1. `01_exploracion.ipynb`: análisis exploratorio.
+2. `02_preprocesamiento.ipynb`: limpieza, selección de variables y partición; genera `data/processed/`.
+3. `03_modelado.ipynb`: ajuste de hiperparámetros con validación cruzada; genera `models/` y `results/`. Es el más lento (~20 minutos, según el procesador).
+4. `04_evaluacion.ipynb`: evaluación en el conjunto de prueba.
+5. `05_interpretacion.ipynb`: importancia de variables, SHAP y análisis de errores.
+
+Todos los procesos aleatorios usan la semilla 42.
 
 ## Plan de trabajo
 
-**Fase 1. Configuración del repositorio.** Estructura de carpetas, `.gitignore`, dependencias con versión fija (`requirements.txt` como lista única, reutilizada por `environment.yml`).
+**Fase 1. Configuración del repositorio.** Estructura de carpetas, `.gitignore` y dependencias con versión fija (`requirements.txt` como lista única, reutilizada por `environment.yml`).
 
 **Fase 2. Obtención de datos.** Descarga del *Stellar Classification Dataset – SDSS17* e instrucciones para obtenerlo en `data/README.md`.
 
@@ -60,11 +115,11 @@ Ver [`data/README.md`](data/README.md).
 
 **Fase 5. Preprocesamiento.** Eliminación de valores centinela (−9999) y de identificadores (incluidos `plate`, `MJD` y `spec_obj_ID`, que pueden filtrar información de la clase), creación de colores (u−g, g−r, r−i, i−z), selección de variables (cuatro colores más `r`, con y sin redshift) y partición estratificada con semilla fija.
 
-**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): recorte de valores extremos a los cuantiles 0.1% y 99.9%, escalamiento y modelo (LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost; MLP opcional). Ajuste de hiperparámetros con validación cruzada estratificada de 5 pliegues sobre el conjunto de entrenamiento; el conjunto de prueba se usa solo en la evaluación final.
+**Fase 6. Modelado.** Un mismo pipeline sobre dos conjuntos de variables (con y sin redshift): recorte de valores extremos a los cuantiles 0.1% y 99.9%, escalamiento y modelo (LDA, QDA, regresión logística multinomial, kNN, Random Forest y XGBoost). Ajuste de hiperparámetros con validación cruzada estratificada de 5 pliegues sobre el conjunto de entrenamiento; el conjunto de prueba se usa solo en la evaluación final.
 
-**Fase 7. Evaluación.** F1 macro, recall por clase, matrices de confusión y validación cruzada estratificada.
+**Fase 7. Evaluación.** F1 macro, exactitud y exactitud balanceada en el conjunto de prueba, con intervalos de confianza bootstrap; métricas por clase, matrices de confusión y comparación pareada entre Random Forest y XGBoost.
 
-**Fase 8. Interpretación y comparación.** Importancia de variables y SHAP, análisis de las clases que se confunden y efecto del redshift en el desempeño.
+**Fase 8. Interpretación y comparación.** Importancia por permutación, valores SHAP, análisis de los objetos mal clasificados y efecto del redshift en el desempeño.
 
 **Fase 9. Documentación final.** Resultados principales con gráficas en este README e instrucciones para reproducir el análisis.
 
@@ -97,13 +152,21 @@ Ver [`data/README.md`](data/README.md).
   - [x] `notebooks/04_evaluacion.ipynb`
   - [x] Métricas guardadas en `results/`
 - [x] **Fase 8. Interpretación y comparación**
+  - [x] `src/sdss/interpretation.py`
   - [x] `notebooks/05_interpretacion.ipynb`
-- [ ] **Fase 9. Documentación final**
-  - [ ] Resultados y gráficas en el README
-  - [ ] Instrucciones de reproducción
+- [x] **Fase 9. Documentación final**
+  - [x] Resultados y gráficas en el README
+  - [x] Instrucciones de reproducción
 - [ ] **Extensiones opcionales**
   - [ ] ACP
   - [ ] Conglomerados no supervisados
   - [ ] Redshift fotométrico
   - [ ] Detección de anomalías
   - [ ] Clasificación con morfología (conjunto DR12 de Zenodo)
+
+## Referencias
+
+- fedesoriano. *Stellar Classification Dataset – SDSS17*. Kaggle. https://www.kaggle.com/datasets/fedesoriano/stellar-classification-dataset-sdss17
+- Abdurro'uf et al. (2022). The Seventeenth Data Release of the Sloan Digital Sky Surveys. *The Astrophysical Journal Supplement Series*, 259, 35. https://doi.org/10.3847/1538-4365/ac4414
+
+Las fuentes de las descripciones de cada variable están en [`docs/diccionario_datos.md`](docs/diccionario_datos.md).
