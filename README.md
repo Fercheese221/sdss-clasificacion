@@ -96,8 +96,8 @@ Ver [`data/README.md`](data/README.md).
   - [x] `src/sdss/evaluation.py`
   - [x] `notebooks/04_evaluacion.ipynb`
   - [x] Métricas guardadas en `results/`
-- [ ] **Fase 8. Interpretación y comparación**
-  - [ ] `notebooks/05_interpretacion.ipynb`
+- [x] **Fase 8. Interpretación y comparación**
+  - [x] `notebooks/05_interpretacion.ipynb`
 - [ ] **Fase 9. Documentación final**
   - [ ] Resultados y gráficas en el README
   - [ ] Instrucciones de reproducción
