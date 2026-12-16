@@ -169,9 +169,9 @@ Todos los procesos aleatorios usan la semilla 42.
     - [x] E2. Diccionario de datos
     - [x] E3. Exploración
     - [x] E4. Preprocesamiento
-    - [ ] E5. Modelado
-    - [ ] E6. Evaluación
-    - [ ] E7. Interpretación
+    - [x] E5. Modelado
+    - [x] E6. Evaluación
+    - [x] E7. Interpretación
     - [ ] E8. Documentación
 
 ## Referencias

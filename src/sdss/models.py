@@ -103,13 +103,19 @@ def crear_pipeline(estimador) -> Pipeline:
     ])
 
 
-def ajustar_modelo(nombre: str, X, y, n_pliegues: int = 5, semilla: int = SEMILLA, n_jobs: int = -1):
+def ajustar_modelo(nombre: str, X, y, n_pliegues: int = 5, semilla: int = SEMILLA,
+                   n_jobs: int = -1, espacio: dict | None = None):
     """Busca los mejores hiperparámetros con validación cruzada estratificada.
+
+    ``espacio`` permite reemplazar el espacio de búsqueda definido en MODELOS
+    (con la misma forma, por ejemplo {"modelo__n_neighbors": [5, 15]}).
 
     Devuelve el objeto de búsqueda ya ajustado; ``best_estimator_`` es el
     pipeline reentrenado con todos los datos recibidos.
     """
-    config = MODELOS[nombre]
+    config = dict(MODELOS[nombre])
+    if espacio is not None:
+        config["espacio"] = espacio
     pipeline = crear_pipeline(config["estimador"])
     cv = StratifiedKFold(n_splits=n_pliegues, shuffle=True, random_state=semilla)
     comunes = dict(
