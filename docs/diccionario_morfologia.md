@@ -1,6 +1,6 @@
 # Diccionario de datos: extensión con morfología
 
-Variables del conjunto *SDSS Photometric Measurements with Labels* [1]: 2,801,002 objetos del SDSS Data Release 12, almacenados en `sdss.h5` (clave `/sdss`), con 14 columnas y sin valores nulos.
+Variables del conjunto *SDSS Photometric Measurements with Labels* [1]: 2,801,002 objetos del SDSS Data Release 12 [3], almacenados en `sdss.h5` (clave `/sdss`), con 14 columnas y sin valores nulos.
 
 ## Preprocesamiento que ya trae el conjunto
 
@@ -67,3 +67,4 @@ Balance: 61.0% galaxias (1,707,233), 25.5% estrellas (714,313) y 13.5% cuásares
 
 1. Tran, A. y Ong, C. S. (2016). *SDSS Photometric Measurements with Labels*. Zenodo. https://doi.org/10.5281/zenodo.58500
 2. SDSS. *Measures of Flux and Magnitude* (DR17). https://www.sdss4.org/dr17/algorithms/magnitudes/
+3. Alam, S. et al. (2015). The Eleventh and Twelfth Data Releases of the Sloan Digital Sky Survey: Final Data from SDSS-III. *The Astrophysical Journal Supplement Series*, 219, 12. https://doi.org/10.1088/0067-0049/219/1/12

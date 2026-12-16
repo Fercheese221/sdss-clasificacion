@@ -52,6 +52,44 @@ Recall por clase de XGBoost en prueba:
 
 El análisis completo, con la interpretación de cada resultado, está en los notebooks.
 
+## Extensión: clasificación con morfología
+
+Sin redshift, tres modelos distintos topaban en un F1 macro de ~0.85, lo que sugería un límite de información de los colores. Para comprobarlo se usó un segundo conjunto, *SDSS Photometric Measurements with Labels* (SDSS DR12, ~2.8 millones de objetos, Zenodo), que incluye **información morfológica**: magnitudes PSF (que suponen una fuente puntual) y Petrosian (que capturan la luz extendida) y el radio de Petrosian. Se compararon dos conjuntos de variables sobre los mismos datos:
+
+- **A (solo colores):** 4 colores PSF y la magnitud PSF en r, el equivalente a la versión sin redshift.
+- **B (con morfología):** además, la fotometría Petrosian y el radio (11 variables).
+
+F1 macro en el conjunto de prueba (560,192 objetos), con intervalo de confianza bootstrap del 95%:
+
+| Modelo | A (solo colores) | B (con morfología) | Diferencia B − A |
+|---|---|---|---|
+| XGBoost | 0.899 (0.898–0.900) | **0.932** (0.931–0.933) | +0.034 |
+| kNN | 0.890 (0.889–0.891) | 0.913 (0.912–0.914) | +0.023 |
+| Regresión logística | 0.753 (0.752–0.755) | 0.853 (0.851–0.854) | +0.099 |
+
+Recall por clase de XGBoost:
+
+| Clase | A (solo colores) | B (con morfología) |
+|---|---|---|
+| Galaxia | 0.967 | 0.988 |
+| Estrella | 0.890 | 0.932 |
+| Cuásar | 0.831 | 0.875 |
+
+### Hallazgos de la extensión
+
+- **La morfología supera el límite de los colores** en los tres modelos (todas las diferencias son significativas) y elimina entre 21% y 40% del error. El límite observado en el proyecto principal era de información, no de capacidad de los modelos.
+- **Corrige las confusiones con galaxias:** en XGBoost, las estrellas clasificadas como galaxias bajan 74% y los cuásares clasificados como galaxias 54%. Se confirma que las estrellas confundidas con galaxias eran fuentes puntuales con colores de galaxia roja.
+- **No corrige la confusión entre estrellas y cuásares**, porque ambos son fuentes puntuales: pasa de ser el 32% de los errores de XGBoost al 59%. Separarlos requiere información espectral, como el redshift.
+- **Ayuda mucho en objetos brillantes y poco en los débiles:** el error baja entre 64% y 73% en los deciles más brillantes y solo entre 13% y 21% en los más débiles, donde las galaxias lejanas se ven casi como puntos.
+- **La información útil está en la relación entre las magnitudes PSF y Petrosian** y, en menor medida, en el radio; los colores Petrosian casi no aportan.
+- **Limitaciones:** las variables vienen estandarizadas con todo el conjunto (sin unidades físicas), y la muestra, las magnitudes y las proporciones de clase difieren de las del SDSS17, por lo que la comparación válida es entre A y B dentro de este conjunto.
+
+![Magnitud PSF contra Petrosian](reports/figures/25_morf_morfologia.png)
+
+![Efecto de la morfología](reports/figures/27_morf_efecto_morfologia.png)
+
+![Matrices de confusión con y sin morfología](reports/figures/28_morf_matrices_confusion.png)
+
 ## Estructura
 
 ```
@@ -89,7 +127,7 @@ pip install -e .
 
 ## Datos
 
-Ver [`data/README.md`](data/README.md). El significado de cada variable está en [`docs/diccionario_datos.md`](docs/diccionario_datos.md).
+Ver [`data/README.md`](data/README.md). El significado de cada variable está en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) y, para la extensión, en [`docs/diccionario_morfologia.md`](docs/diccionario_morfologia.md).
 
 ## Reproducir
 
@@ -100,6 +138,8 @@ Ejecutar los notebooks en orden:
 3. `03_modelado.ipynb`: ajuste de hiperparámetros con validación cruzada; genera `models/` y `results/`. Es el más lento (~20 minutos, según el procesador).
 4. `04_evaluacion.ipynb`: evaluación en el conjunto de prueba.
 5. `05_interpretacion.ipynb`: importancia de variables, SHAP y análisis de errores.
+6. `06_morfologia_exploracion.ipynb`: extensión con morfología; exploración y preprocesamiento del conjunto DR12 (requiere `data/raw/sdss.h5`).
+7. `07_morfologia_modelado.ipynb`: extensión con morfología; modelado, evaluación e interpretación. Tarda entre 40 y 60 minutos, según el procesador.
 
 Todos los procesos aleatorios usan la semilla 42.
 
@@ -164,7 +204,7 @@ Todos los procesos aleatorios usan la semilla 42.
   - [ ] Conglomerados no supervisados
   - [ ] Redshift fotométrico
   - [ ] Detección de anomalías
-  - [ ] Clasificación con morfología (conjunto DR12 de Zenodo)
+  - [x] Clasificación con morfología (conjunto DR12 de Zenodo)
     - [x] E1. Obtención e inspección de los datos
     - [x] E2. Diccionario de datos
     - [x] E3. Exploración
@@ -172,11 +212,14 @@ Todos los procesos aleatorios usan la semilla 42.
     - [x] E5. Modelado
     - [x] E6. Evaluación
     - [x] E7. Interpretación
-    - [ ] E8. Documentación
+    - [x] E8. Documentación
 
 ## Referencias
 
 - fedesoriano. *Stellar Classification Dataset – SDSS17*. Kaggle. https://www.kaggle.com/datasets/fedesoriano/stellar-classification-dataset-sdss17
 - Abdurro'uf et al. (2022). The Seventeenth Data Release of the Sloan Digital Sky Surveys. *The Astrophysical Journal Supplement Series*, 259, 35. https://doi.org/10.3847/1538-4365/ac4414
 
-Las fuentes de las descripciones de cada variable están en [`docs/diccionario_datos.md`](docs/diccionario_datos.md).
+- Tran, A. y Ong, C. S. (2016). *SDSS Photometric Measurements with Labels*. Zenodo. https://doi.org/10.5281/zenodo.58500
+- Alam, S. et al. (2015). The Eleventh and Twelfth Data Releases of the Sloan Digital Sky Survey: Final Data from SDSS-III. *The Astrophysical Journal Supplement Series*, 219, 12. https://doi.org/10.1088/0067-0049/219/1/12
+
+Las fuentes de las descripciones de cada variable están en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) y [`docs/diccionario_morfologia.md`](docs/diccionario_morfologia.md).
