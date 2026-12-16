@@ -80,8 +80,8 @@ Ver [`data/README.md`](data/README.md).
   - [x] Descargar el CSV en `data/raw/`
 - [x] **Fase 3. Diccionario de datos**
   - [x] `docs/diccionario_datos.md`
-- [ ] **Fase 4. Exploración**
-  - [ ] `notebooks/01_exploracion.ipynb`
+- [x] **Fase 4. Exploración**
+  - [x] `notebooks/01_exploracion.ipynb`
 - [ ] **Fase 5. Preprocesamiento**
   - [ ] `src/sdss/data.py` (carga y limpieza)
   - [ ] `src/sdss/features.py` (colores y conjuntos de variables)
