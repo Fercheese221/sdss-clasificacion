@@ -23,8 +23,6 @@ El proyecto compara dos versiones del problema:
 └── results/         # métricas guardadas
 ```
 
-Las carpetas `notebooks/` y `src/` se añaden conforme se completa cada fase.
-
 ## Instalación
 
 Requiere Python 3.12.
@@ -70,7 +68,7 @@ Ver [`data/README.md`](data/README.md).
 
 **Fase 9. Documentación final.** Resultados principales con gráficas en este README e instrucciones para reproducir el análisis.
 
-**Extensiones opcionales.** ACP, conglomerados no supervisados, predicción del redshift fotométrico y detección de anomalías.
+**Extensiones opcionales.** ACP, conglomerados no supervisados, predicción del redshift fotométrico, detección de anomalías y clasificación solo con fotometría sobre el conjunto *SDSS Photometric Measurements with Labels* (DR12, ~2.8 millones de objetos, con magnitudes PSF y Petrosian y tamaño aparente), para evaluar si la información morfológica supera el límite observado con los colores.
 
 ## Ruta de trabajo
 
@@ -96,9 +94,10 @@ Ver [`data/README.md`](data/README.md).
   - [x] `notebooks/03_modelado.ipynb`
 - [ ] **Fase 7. Evaluación**
   - [ ] `src/sdss/evaluation.py`
+  - [ ] `notebooks/04_evaluacion.ipynb`
   - [ ] Métricas guardadas en `results/`
 - [ ] **Fase 8. Interpretación y comparación**
-  - [ ] `notebooks/04_resultados.ipynb`
+  - [ ] `notebooks/05_interpretacion.ipynb`
 - [ ] **Fase 9. Documentación final**
   - [ ] Resultados y gráficas en el README
   - [ ] Instrucciones de reproducción
@@ -107,3 +106,4 @@ Ver [`data/README.md`](data/README.md).
   - [ ] Conglomerados no supervisados
   - [ ] Redshift fotométrico
   - [ ] Detección de anomalías
+  - [ ] Clasificación con morfología (conjunto DR12 de Zenodo)
